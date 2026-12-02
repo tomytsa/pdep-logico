@@ -460,7 +460,7 @@ persona(Persona):- distinct(Persona, pasoPor(Persona, _)).`,
       solucion: String.raw`posibleCulpable(Persona, Barrio):-
     pasoPor(Persona, Barrio),
     ataque(Barrio, explosion).`,
-      explicacion: "Conjunción simple, inversible porque los dos predicados lo son. (Con estos datos da false: nadie pasó por un barrio que explotó.)" },
+      explicacion: "Conjunción simple, inversible porque los dos predicados lo son. Con estos datos, McClane y Zeus son posibles culpables del World Trade Center." },
     { id: "bidones-2b", n: "2b", modulo: 4,
       enunciado: "Saber si un barrio <b>explotó por culpa de McClane</b>: ese barrio explotó y McClane fue el único que estuvo ahí.",
       prueba: "explotoPorCulpaDeMcClane(B).",
@@ -488,7 +488,7 @@ persona(Persona):- distinct(Persona, pasoPor(Persona, _)).`,
 
 barrioPeligroso(Barrio):- ataque(Barrio, explosion).
 barrioPeligroso(Barrio):- ataque(Barrio, amenaza(Horas)), Horas >= 3.`,
-      explicacion: "Que el jefe \"vuelva a preguntar\" = inversible ⇒ generar la persona antes del forall. El OR va en un predicado aparte con dos cláusulas." },
+      explicacion: "Que el jefe \"vuelva a preguntar\" = inversible ⇒ generar la persona antes del forall. El OR va en un predicado aparte con dos cláusulas. (Con estos datos da false: los dos pasaron por barrios sin ataques, como Harlem.)" },
     { id: "bidones-3a", n: "3a/b", modulo: 3,
       enunciado: "<b>Bidones</b>: ¿cómo obtener exactamente 4 litros con un bidón de 5 y otro de 3? (a) Plantear un modelo para el estado de ambos bidones. (b) Hacer un predicado que relacione una acción con un estado anterior y uno posterior. Ej: con los dos vacíos y \"llenar chico\", el chico pasa a 3 y el grande queda igual; no se puede llenar el chico si ya está lleno. Con el grande en 5 y el chico vacío, \"pasar del grande al chico\" deja el chico en 3 y el grande en 2. <i>Tip: existen min y max: <code>N is min(4, 5)</code>. Inversible sólo para el estado posterior.</i>",
       prueba: "ejecutar(Accion, estado(0, 5), Nuevo).",
@@ -646,7 +646,7 @@ persona(Persona):- distinct(Persona, viaja(Persona, _)).
 
 contamina(avión(_, _, internacional)).
 contamina(tren(_, _)).`,
-      explicacion: "<code>forall</code> expresa la regla tal cual, <code>contamina/1</code> trata a los medios polimórficamente, y generar la persona lo hace inversible. Responde fran y lucia." }
+      explicacion: "<code>forall</code> expresa la regla tal cual, <code>contamina/1</code> trata a los medios polimórficamente, y generar la persona lo hace inversible. Responde sólo lucia: fran viaja en tren, pero también en un avión doméstico, que no contamina según la regla." }
   ]
 }
 ];

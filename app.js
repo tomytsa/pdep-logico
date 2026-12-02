@@ -179,13 +179,19 @@ async function runProlog(program, query) {
   try { swipl.prolog.query("atom_string(A, F), unload_file(A)", { F: prev }).once(); } catch (e) { /* nada */ }
   fileCounter++;
   const file = "/u" + fileCounter + ".pl";
-  swipl.FS.writeFile(file, ":- encoding(utf8).\n:- style_check(-discontiguous).\n" + program + "\n");
+  // El código del usuario va primero para que los números de línea coincidan con el editor
+  const userLines = program.user.split("\n").length;
+  swipl.FS.writeFile(file, ":- encoding(utf8). :- style_check(-discontiguous).\n" + program.user + "\n\n" + program.resto + "\n");
   const lr = swipl.prolog.query("pdep_load(F, O)", { F: file }).once();
-  let out = str(lr && lr.O).trim();
+  const fixLines = t => t.replace(/\[Thread main\] /g, "").replace(/\/u\d+\.pl:(\d+):(\d+):?/g, (m, l) => {
+    const n = +l - 1;
+    return n >= 1 && n <= userLines ? `tu código, línea ${n}:` : "(en la base o en puntos anteriores):";
+  });
+  let out = fixLines(str(lr && lr.O)).trim();
   query = (query || "").trim().replace(/^\?-\s*/, "").replace(/\.\s*$/, "");
   if (!query) return (out ? out + "\n" : "") + "Programa cargado. Escribí una consulta.";
   const qr = swipl.prolog.query("pdep_run(Q, O)", { Q: query }).once();
-  const res = str(qr && qr.O);
+  const res = fixLines(str(qr && qr.O));
   return (out ? out + "\n\n" : "") + "?- " + query + ".\n" + res;
 }
 
@@ -335,7 +341,7 @@ function renderPunto(id, enParcial) {
         const suyo = (get("code:" + p.id, "") || "").trim();
         return `% ---- punto ${p.n} ${suyo ? "(tuyo)" : "(solución)"}\n` + (suyo || p.solucion);
       });
-      return [parcial.base, ...previos, "% ---- este punto\n" + codigo].join("\n\n");
+      return { user: codigo, resto: [parcial.base, ...previos].join("\n\n") };
     }
   });
 }
@@ -343,7 +349,7 @@ function renderModelo(b) {
   return renderEjercicio({
     id: b.id, clase: "model", tag: "Ejercicio de modelado", titulo: b.titulo,
     enunciado: b.enunciado, base: b.base, prueba: b.prueba, solucion: b.solucion, explicacion: b.explicacion,
-    programa: (codigo) => b.base + "\n\n" + codigo
+    programa: (codigo) => ({ user: codigo, resto: b.base })
   });
 }
 const saveTimers = {};
